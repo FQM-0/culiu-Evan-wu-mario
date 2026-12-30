@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>马里奥大冒险 · Mario Adventure</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <canvas id="cv" width="960" height="560"></canvas>
+
+  <div class="hud">
+    <div class="hud-left"><span class="hud-level" id="hudLevel">1-1 草原启程</span><span class="hud-hard" id="hudHard" style="display:none">困难</span><span class="hud-assist" id="hudAssist" style="display:none">新手辅助</span><span class="hud-mode" id="hudMode" style="display:none"></span><span class="hud-stars" id="hudStars">★ 0/3</span><span class="hud-buffs" id="hudBuffs"></span><span class="hud-combo" id="hudCombo" style="display:none"></span></div>
+    <div class="hud-right">
+      <span class="hud-star-total" title="可用星星 Stars">★<b id="hudStarsTotal">0</b></span>
+      <span class="hud-item"><i class="hud-coin-ico"></i>×<b id="hudCoins">0</b></span>
+      <span class="hud-item duo-p1" id="hudP1" style="display:none">P1 <b id="hudP1Score">0</b><span class="hud-hp" id="hudP1Lives">♥♥♥</span></span>
+      <span class="hud-item" id="hudScoreWrap">分数 <b id="hudScore">0</b></span>
+      <span class="hud-item" id="hudLives">♥♥♥</span>
+      <span class="hud-item duo-p2" id="hudP2" style="display:none">P2 <b id="hudP2Score">0</b><span class="hud-hp" id="hudP2Lives">♥♥♥</span></span>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="online-bar" id="onlineBar" style="display:none"></div>
+
+  <button class="kill-online-btn" id="killOnlineBtn" type="button" style="display:none">⛔ 关闭联机</button>
+
+  <div class="lobby-layer" id="lobbyLayer" style="display:none">
+    <div class="duel-top">
+      <button class="mini-back" id="lobbyBack" type="button">← 返回</button>
+      <span class="duel-title" id="lobbyTitle">联机大厅 · Online Lobby</span>
+      <span class="duel-room" id="lobbyRoomTag"></span>
+      <button class="ghost-btn danger-btn" id="lobbyKillBtn" type="button" style="display:none">⛔ 关闭联机</button>
+    </div>
+    <div class="lobby-body">
+      <p class="lobby-closed" id="lobbyClosedTip" style="display:none">⛔ 联机已被本机关闭，其他玩家的联机游戏已停止 · 在本机点右上角「✅ 开启联机」可重新开放</p>
+      <div class="lobby-home" id="lobbyHome">
+        <div class="lobby-col lobby-list-col">
+          <div class="lobby-head">
+            <h3>🏠 房间列表</h3>
+            <button class="ghost-btn small-btn" id="lobbyRefresh" type="button">刷新 <em>Refresh</em></button>
+          </div>
+          <div class="lobby-rooms" id="lobbyRooms"><p class="lobby-empty">正在加载房间…</p></div>
+        </div>
+        <div class="lobby-col lobby-make-col">
+          <div class="lobby-head"><h3>✨ 创建房间</h3></div>
+          <label class="lobby-field"><span>选择关卡</span><select id="lobbyLevel"></select></label>
+          <label class="lobby-field"><span>选择玩法</span>
+            <select id="lobbyMode">
+              <option value="race">🏁 竞速赛 · 看谁先通关</option>
+              <option value="coop">🤝 合作闯关 · 一起通关</option>
+            </select>
+          </label>
+          <button class="big-btn" id="lobbyCreate" type="button">创建房间 <em>Create Room</em></button>
+          <div class="lobby-or">或 输入 4 位房间号直接加入</div>
+          <div class="duel-join-row">
+            <input id="lobbyCodeInput" maxlength="4" inputmode="numeric" placeholder="4 位房间号">
+            <button class="ghost-btn" id="lobbyJoin" type="button">加入 <em>Join</em></button>
+          </div>
+          <p class="lobby-tip">两端打开同一页面 · 同一 WiFi 即可联机 · 昵称取当前登录账号</p>
+        </div>
+      </div>
+      <div class="lobby-roomview" id="lobbyRoomView" style="display:none">
+        <h2>房间 <span id="lobbyRoomCode">----</span></h2>
+        <p class="lobby-room-sub" id="lobbyRoomSub"></p>
+        <div class="lobby-players">
+          <div class="lobby-player host"><b id="lobbyHostName">房主</b><span>房主 HOST</span></div>
+          <div class="lobby-vs">VS</div>
+          <div class="lobby-player guest"><b id="lobbyGuestName">等待加入…</b><span>挑战者 GUEST</span></div>
+        </div>
+        <div class="lobby-room-actions">
+          <button class="big-btn" id="lobbyStart" type="button">开始游戏 <em>Start</em></button>
+          <button class="ghost-btn" id="lobbyLeave" type="button">离开房间 <em>Leave</em></button>
+        </div>
+        <p class="lobby-wait" id="lobbyWait" style="display:none">等待房主开始游戏…</p>
+        <p class="duel-status" id="lobbyStatus"></p>
+      </div>
+    </div>
+    <div class="duel-tips" id="lobbyTips">创建或加入房间，和好友一起联机闯关 · Esc 返回</div>
+  </div>
+
+  <div class="duel-layer" id="duelLayer" style="display:none">
+    <div class="duel-top">
+      <button class="mini-back" id="duelBack" type="button">← 返回</button>
+      <span class="duel-title" id="duelTitle">单挑对战 · 1v1 Online Duel</span>
+      <span class="duel-room" id="duelRoom"></span>
+    </div>
+    <div class="duel-stage">
+      <div class="duel-lobby" id="duelLobby">
+        <h2>⚔ 单挑对战 · ONLINE DUEL</h2>
+        <p class="duel-sub">一人当 BOSS（会放技能），一人当玩家（踩头输出）· 双方都打开本页面，同一局域网即可联机</p>
+        <div class="duel-cards">
+          <div class="duel-card boss-card">
+            <h3>👹 当 BOSS · 创建房间</h3>
+            <ul>
+              <li><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> 移动　<kbd>↑</kbd> / <kbd>W</kbd> / <kbd>空格</kbd> 跳跃</li>
+              <li><kbd>J</kbd> / <kbd>1</kbd> 火球（冷却 2.2s）</li>
+              <li><kbd>K</kbd> / <kbd>2</kbd> 震地波（冷却 4.5s，需跳过）</li>
+              <li><kbd>L</kbd> / <kbd>3</kbd> 落石雨（冷却 6s）</li>
+            </ul>
+            <button class="big-btn" id="duelCreate" type="button">创建房间 <em>Create Room</em></button>
+          </div>
+          <div class="duel-card player-card">
+            <h3>🧑 当 玩家 · 加入房间</h3>
+            <ul>
+              <li><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> 移动　<kbd>空格</kbd> / <kbd>↑</kbd> / <kbd>W</kbd> 跳跃</li>
+              <li>空中再按跳跃 = 二段跳</li>
+              <li>从上方踩 BOSS 头顶：每次 −25 HP</li>
+              <li>躲开火球 / 震地波 / 落石雨，别被 BOSS 撞到</li>
+            </ul>
+            <div class="duel-join-row">
+              <input id="duelCodeInput" maxlength="4" inputmode="numeric" placeholder="4 位房间号">
+              <button class="ghost-btn" id="duelJoin" type="button">加入房间 <em>Join</em></button>
+            </div>
+          </div>
+        </div>
+        <p class="duel-status" id="duelStatus"></p>
+      </div>
+      <canvas id="duelCv" width="800" height="450" style="display:none"></canvas>
+      <div class="duel-result" id="duelResult" style="display:none">
+        <div class="duel-result-box">
+          <h2 id="duelResultTitle">胜利</h2>
+          <p id="duelResultText"></p>
+          <div class="mini-over-btns">
+            <button class="mini-btn" id="duelAgainBtn" type="button">再来一局</button>
+            <button class="mini-btn alt" id="duelExitBtn" type="button">返回标题</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="duel-tips" id="duelTips">选择身份开始单挑 · Esc 返回</div>
+  </div>
+
+  <div class="mini-layer" id="miniLayer" style="display:none">
+    <div class="mini-top">
+      <button class="mini-back" id="miniBack" type="button">← 返回菜单</button>
+      <span class="mini-title" id="miniTitle">小游戏</span>
+      <span class="mini-stat" id="miniStat"></span>
+    </div>
+    <div class="mini-stage">
+      <canvas id="miniCv" width="640" height="400"></canvas>
+      <div class="mini-menu" id="miniMenu"></div>
+      <div class="mini-over" id="miniOver" style="display:none">
+        <div class="mini-over-box">
+          <h2 id="miniOverTitle">游戏结束</h2>
+          <p id="miniOverText"></p>
+          <div class="mini-over-btns">
+            <button class="mini-btn" id="miniAgain" type="button">再来一局</button>
+            <button class="mini-btn alt" id="miniToMenu" type="button">其他小游戏</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mini-tips" id="miniTips">选择一个小游戏开始</div>
+  </div>
+
+  <div class="gift-reveal" id="giftReveal"></div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <div class="touch" id="touch" aria-hidden="true">
+    <div class="tgroup">
+      <button type="button" data-k="left" aria-label="向左">◀</button>
+      <button type="button" data-k="right" aria-label="向右">▶</button>
+    </div>
+    <button type="button" class="tjump" data-k="jump" aria-label="跳跃">跳</button>
+  </div>
+
+  <button class="sleep-btn" id="sleepBtn" type="button" style="display:none">睡觉 <em>Sleep</em> <kbd>E</kbd></button>
+
+  <div class="bl-controls" id="blControls">
+    <button class="ctrl-btn" id="settingsBtn" type="button" title="设置 Settings">设置</button>
+    <button class="ctrl-btn" id="muteBtn" type="button" title="音效开关 (M) Toggle sound" aria-pressed="true">音效</button>
+    <label class="vol-wrap" title="音量 Volume">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <input type="range" id="volSlider" min="0" max="100" value="80" step="1" aria-label="音量 Volume">
+    </label>
+    <button class="ctrl-btn skip" id="skipBtn" type="button" title="看广告跳过本关 Skip level (with ad)">跳过本关</button>
+  </div>
+</div>
+
+<p class="hint"><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> 移动　<kbd>空格</kbd> / <kbd>↑</kbd> / <kbd>W</kbd> 跳跃（可二段跳）　<kbd>R</kbd> 重玩本关　<kbd>P</kbd> 暂停　<kbd>M</kbd> 音效</p>
+
+<script src="script.js"></script>
+</body>
+</html>
